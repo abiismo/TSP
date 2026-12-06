@@ -27,13 +27,20 @@ class CatalogIntegrationTests(unittest.TestCase):
     def test_catalog_page_and_assets_are_served(self):
         for path, mime in [("/", "text/html"), ("/static/catalog.css", "text/css"),
                            ("/static/catalog.js", "text/javascript"), ("/static/perfume.svg", "image/svg+xml"),
-                           ("/static/auth.js", "text/javascript"), ("/static/auth.css", "text/css")]:
+                           ("/static/auth.js", "text/javascript"), ("/static/auth.css", "text/css"),
+                           ("/static/cart.js", "text/javascript"), ("/static/cart.css", "text/css")]:
             with self.subTest(path=path):
                 response = request(path)
                 self.assertEqual(response["status"], "200 OK")
                 self.assertTrue(response["headers"]["Content-Type"].startswith(mime))
                 self.assertEqual(int(response["headers"]["Content-Length"]), len(response["body"]))
                 self.assertTrue(response["body"])
+
+    def test_registration_and_cart_controls_are_in_catalog_page(self):
+        page = request("/")["body"].decode("utf-8")
+        for control in ["register-form", "show-register", "open-cart", "cart-dialog", "checkout-button", "detail-add-to-cart"]:
+            with self.subTest(control=control):
+                self.assertIn(control, page)
 
     def test_static_file_allowlist_does_not_expose_source(self):
         for path in ["/static/../main.py", "/static/main.py", "/static/../../pyproject.toml"]:

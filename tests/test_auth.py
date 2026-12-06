@@ -147,7 +147,8 @@ class LoginIntegrationTests(unittest.TestCase):
         self.assertEqual(self.request("/api/auth/login")["status"], 405)
         self.assertEqual(self.request("/api/auth/logout")["status"], 405)
         self.assertEqual(self.request("/api/auth/session", "POST")["status"], 405)
-        self.assertEqual(self.request("/api/auth/register", "POST")["status"], 404)
+        self.assertEqual(self.request("/api/auth/register")["status"], 405)
+        self.assertEqual(self.request("/api/auth/desconocido", "POST")["status"], 404)
 
     def test_malformed_oversized_and_invalid_inputs(self):
         for raw in [b"not json", b"null", b"[]", b"\xff", b"x" * 4097]:
@@ -180,6 +181,32 @@ class LoginIntegrationTests(unittest.TestCase):
             self.store.create_user("otra@example.test", "corta", "Otra")
         with self.assertRaises(ValueError):
             self.store.create_user("otra@example.test", PASSWORD, " ")
+
+    def test_public_registration_creates_account_and_starts_session(self):
+        password = "Una esencia local 2026!"
+        response = self.request("/api/auth/register", "POST", {
+            "name": "  Nueva persona  ", "email": " NUEVA@EXAMPLE.TEST ", "password": password,
+        })
+        self.assertEqual(response["status"], 201)
+        self.assertEqual(response["body"]["user"]["name"], "Nueva persona")
+        self.assertEqual(response["body"]["user"]["email"], "nueva@example.test")
+        self.assertNotIn("password", response["body"]["user"])
+        cookie = self.cookie(response)
+        self.assertTrue(self.request("/api/auth/session", cookie=cookie)["body"]["authenticated"])
+
+    def test_registration_rejects_duplicate_email_and_invalid_fields(self):
+        duplicate = self.request("/api/auth/register", "POST", {
+            "name": "Otra persona", "email": EMAIL.upper(), "password": PASSWORD,
+        })
+        self.assertEqual(duplicate["status"], 409)
+        for payload in [
+            {"name": "Nombre", "email": "mal", "password": PASSWORD},
+            {"name": "Nombre", "email": "nuevo@example.test", "password": "corta"},
+            {"name": " ", "email": "nuevo@example.test", "password": PASSWORD},
+        ]:
+            with self.subTest(payload=payload):
+                response = self.request("/api/auth/register", "POST", payload)
+                self.assertEqual(response["status"], 400)
 
     def test_storage_failure_is_recoverable_and_does_not_expose_internal_details(self):
         with patch.object(self.store, "login", side_effect=OSError("private-path")):

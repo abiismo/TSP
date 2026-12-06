@@ -22,3 +22,10 @@
 .login-error{background:#f3e7df;color:#7d3024;padding:12px;font-size:12px;line-height:1.6;border-radius:3px;margin:18px 0 0}
 .login-help{font-size:11px;line-height:1.7;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin:23px 0 0}
 @media(max-width:760px){.header-actions{gap:10px}.header-actions .collection-link{display:none}.account-button{font-size:11px;padding:10px}.account-panel{flex-direction:column;align-items:flex-end;gap:3px;max-width:160px;font-size:11px}.account-panel .text-button{font-size:10px}.login-layout{grid-template-columns:1fr}.login-art{display:none}.login-copy{padding:28px 22px}.login-copy h2{font-size:30px}#login-form input{font-size:16px}}
+
+#login-dialog,#register-dialog{width:min(840px,calc(100% - 32px))}
+.inline-action{border:0;background:none;color:var(--green);padding:0;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#register-form label{display:block;font-size:12px;margin:14px 0 7px}
+#register-form input{height:44px;width:100%;min-width:0;border:1px solid #cbd0c1;border-radius:3px;background:#fcfbf7;color:var(--ink);padding:10px 12px;font-size:14px}
+#register-form .login-submit{margin-top:20px}
+@media(max-width:760px){.account-button{font-size:10px;padding:9px}.account-panel{max-width:130px}.account-panel #account-name{font-size:10px}#register-form input{font-size:16px}}

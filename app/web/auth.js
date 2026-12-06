@@ -3,11 +3,14 @@
 (() => {
   const modal = document.querySelector("#login-dialog");
   const form = document.querySelector("#login-form");
+  const registerModal = document.querySelector("#register-dialog");
+  const registerForm = document.querySelector("#register-form");
   const open = document.querySelector("#open-login");
   const submit = document.querySelector("#submit-login");
   const password = document.querySelector("#login-password");
   const reveal = document.querySelector("#toggle-password");
   const error = document.querySelector("#login-error");
+  const registerError = document.querySelector("#register-error");
   const notice = document.querySelector("#account-notice");
   const logout = document.querySelector("#logout");
   let csrfToken = "";
@@ -24,6 +27,7 @@
     open.hidden = authenticated;
     document.querySelector("#account-panel").hidden = !authenticated;
     document.querySelector("#account-name").textContent = authenticated ? `Hola, ${session.user.name}` : "";
+    document.dispatchEvent(new CustomEvent("auth:session", { detail: { authenticated, csrfToken } }));
   }
 
   async function api(path, data, signal) {
@@ -60,6 +64,23 @@
     document.querySelector("#login-email").focus();
   });
   document.querySelector("#close-login").addEventListener("click", () => modal.close());
+  document.querySelector("#show-register").addEventListener("click", () => {
+    modal.close();
+    registerError.hidden = true;
+    registerModal.showModal();
+    document.querySelector("#register-name").focus();
+  });
+  document.querySelector("#close-register").addEventListener("click", () => registerModal.close());
+  document.querySelector("#back-to-login").addEventListener("click", () => {
+    registerModal.close();
+    error.hidden = true;
+    modal.showModal();
+    document.querySelector("#login-email").focus();
+  });
+  registerModal.addEventListener("close", () => {
+    registerForm.reset();
+    registerError.hidden = true;
+  });
   modal.addEventListener("close", () => {
     password.value = "";
     password.type = "password";
@@ -92,7 +113,6 @@
       renderSession(session);
       modal.close();
       form.reset();
-      announce("Ya iniciaste sesión. Puedes seguir explorando el catálogo.");
       logout.focus();
     } catch (failure) {
       error.textContent = failure.status ? failure.message : "No pudimos conectar. Revisa tu conexión y vuelve a intentarlo.";
@@ -108,11 +128,52 @@
     }
   });
 
+  registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitting || !registerForm.reportValidity()) return;
+    const newPassword = registerForm.elements.password.value;
+    if (newPassword !== registerForm.elements.confirm_password.value) {
+      registerError.textContent = "Las contraseñas no coinciden.";
+      registerError.hidden = false;
+      registerForm.elements.confirm_password.focus();
+      return;
+    }
+    submitting = true;
+    const submitRegister = document.querySelector("#submit-register");
+    submitRegister.disabled = true;
+    registerForm.setAttribute("aria-busy", "true");
+    submitRegister.textContent = "Creando tu cuenta…";
+    registerError.hidden = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const session = await api("/api/auth/register", {
+        name: registerForm.elements.name.value.trim(),
+        email: registerForm.elements.email.value.trim(),
+        password: newPassword,
+      }, controller.signal);
+      renderSession(session);
+      registerModal.close();
+      logout.focus();
+    } catch (failure) {
+      registerError.textContent = failure.status ? failure.message : "No pudimos conectar. Revisa tu conexión y vuelve a intentarlo.";
+      registerError.hidden = false;
+      registerForm.elements.password.value = "";
+      registerForm.elements.confirm_password.value = "";
+      if (registerModal.open) registerForm.elements.password.focus();
+    } finally {
+      clearTimeout(timeout);
+      submitting = false;
+      submitRegister.disabled = false;
+      registerForm.setAttribute("aria-busy", "false");
+      submitRegister.textContent = "Crear mi cuenta";
+    }
+  });
+
   logout.addEventListener("click", async () => {
     logout.disabled = true;
     try {
       renderSession(await api("/api/auth/logout", {}));
-      announce("Cerraste tu sesión.");
       open.focus();
     } catch (failure) {
       if (failure.status === 401) {

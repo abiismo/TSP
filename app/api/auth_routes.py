@@ -33,7 +33,7 @@ def auth_response(environ, store):
     token = session_token(environ)
     secure = environ.get("wsgi.url_scheme") == "https"
     try:
-        if path not in {"/api/auth/login", "/api/auth/session", "/api/auth/logout"}:
+        if path not in {"/api/auth/login", "/api/auth/register", "/api/auth/session", "/api/auth/logout"}:
             raise AuthError(404, "Ruta no encontrada")
         expected_method = "GET" if path.endswith("/session") else "POST"
         if method != expected_method:
@@ -70,6 +70,16 @@ def auth_response(environ, store):
             store.logout(token)
             headers.append(cookie_header(new_token, secure))
             return 200, result, headers
+        if path.endswith("/register"):
+            try:
+                store.create_user(data.get("email"), data.get("password"), data.get("name"))
+            except ValueError as error:
+                status = 409 if str(error) == "Ese correo ya está registrado." else 400
+                raise AuthError(status, str(error)) from error
+            new_token, result = store.login(data.get("email"), data.get("password"), environ.get("REMOTE_ADDR", ""))
+            store.logout(token)
+            headers.append(cookie_header(new_token, secure))
+            return 201, result, headers
         session = store.session(token)
         if not session["authenticated"]:
             raise AuthError(401, "La sesión ya terminó. Vuelve a iniciar sesión.")

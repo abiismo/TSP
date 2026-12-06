@@ -15,16 +15,16 @@ El servidor local escucha en `http://127.0.0.1:8000`.
 Al abrir esa dirección aparece el catálogo visual. Se pueden consultar los 20
 perfumes, buscar por nombre, combinar filtros y abrir el detalle al pulsar una
 tarjeta o su imagen. La presentación se adapta a pantallas pequeñas y el detalle
-se puede cerrar con el botón o con Escape.
+se puede cerrar con el botón o con Escape. El catálogo también permite crear una
+cuenta, agregar artículos al carrito, ajustar cantidades y confirmar compras.
 
 El catálogo utiliza las rutas de búsqueda existentes. Los cambios de esta copia
 añaden la interfaz en `app/web` y la entrega de esos archivos desde `app/main.py`.
 Los módulos de búsqueda y los datos de Losada se conservan.
 
 Las ilustraciones locales se usan cuando un producto no tiene `image_url` o la
-fotografía falla. Las imágenes definitivas deben acordarse con el equipo. Esta
-parte incluye ahora inicio y cierre de sesión. El registro público y el carrito
-siguen pendientes de integrar con el equipo.
+fotografía falla. Las imágenes definitivas deben acordarse con el equipo. El
+registro, el inicio de sesión y las compras usan la base local de SQLite.
 
 ## Comprobar la integración
 
@@ -42,6 +42,8 @@ La propuesta debe integrarse con el equipo antes de reemplazar su versión.
 - `GET /api/search/basic?q=alba`: busca coincidencias en el nombre del perfume y ordena por relevancia.
 - `GET /api/search/advanced?gender=Femenino&family=Floral&min_price=70000&in_stock=true`: filtra el catálogo por características. Los filtros se pueden combinar y todos son opcionales.
 - La ruta avanzada también acepta `q`, `brand`, `max_price` y `presentation_ml`.
+- `POST /api/auth/register`: JSON con `name`, `email` y `password`; crea la cuenta e inicia sesión.
+- `POST /api/purchases`: JSON con `items`, cada uno con `id` y `quantity`. Requiere una sesión y la cabecera CSRF. Registra la compra y descuenta stock en una transacción.
 
 El catálogo actual contiene datos ficticios de demostración en `app/catalog.py`. Deben reemplazarse por los productos acordados por el equipo. La búsqueda funciona sobre esos datos locales; no depende de una API externa de perfumes.
 
@@ -65,21 +67,10 @@ No hay cuentas ni contraseñas predefinidas. La contraseña nueva debe tener ent
 Se puede elegir otra ubicación con la variable de entorno `TSP_AUTH_DB`.
 La base contiene datos privados y no debe subirse a GitHub ni compartirse.
 
-### Conexión con el registro de Timoteo
-
-El registro aún no aparece en el repositorio revisado. Su integración debe crear
-las cuentas mediante el mismo almacén, desde su manejador de registro:
-
-```python
-from app.auth import AuthStore
-
-account = AuthStore().create_user(email, password, name)
-```
-
-Devuelve `id`, `email` y `name`. Rechaza correos duplicados y entradas inválidas con
-`ValueError`. Ambos módulos deben usar la misma base y variable `TSP_AUTH_DB`.
-Si su registro ya usa otra base o esquema, debemos adaptar este almacén antes de
-considerar terminada la integración. No se añadió una segunda pantalla de registro.
+El formulario «Crear una cuenta» está disponible desde el diálogo de inicio de
+sesión. Requiere nombre, correo y una contraseña de 15 a 128 caracteres; tras el
+registro inicia la sesión automáticamente. `AuthStore.create_user` sigue siendo
+el punto de integración para otros módulos del proyecto.
 
 ### Rutas de autenticación y protección
 
@@ -101,6 +92,13 @@ acceso temporalmente. Los intentos se conservan al reiniciar el servidor.
 
 Esta ejecución con `wsgiref` es para demostración local. Una publicación real
 requiere un servidor de aplicación y HTTPS correctamente configurado.
+
+## Carrito y compras locales
+
+El carrito guarda identificadores y cantidades en el almacenamiento local del
+navegador. El servidor calcula el total con los precios del catálogo y conserva
+el pedido, sus artículos y el inventario en `data/auth.sqlite3` (o en la ruta
+indicada por `TSP_AUTH_DB`). Las compras requieren una cuenta con sesión iniciada.
 
 Referencias: [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html),
 [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).

@@ -1,6 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="310" viewBox="0 0 220 310">
-<defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#faf5df" stop-opacity=".88"/><stop offset=".35" stop-color="#ead6a0" stop-opacity=".63"/><stop offset=".8" stop-color="#c7af6c" stop-opacity=".85"/><stop offset="1" stop-color="#e7d5a0"/></linearGradient><linearGradient id="cap" x2="1" y2="0"><stop stop-color="#3c4539"/><stop offset=".5" stop-color="#59624c"/><stop offset="1" stop-color="#2b3629"/></linearGradient><linearGradient id="liquid" x2="0" y2="1"><stop stop-color="#cbb378" stop-opacity=".35"/><stop offset="1" stop-color="#b39b52" stop-opacity=".72"/></linearGradient></defs>
-<rect x="75" y="18" width="70" height="56" rx="4" fill="url(#cap)"/><path d="M80 22h5v45h-5" fill="#fff" opacity=".1"/><rect x="87" y="74" width="46" height="13" rx="2" fill="#af995d"/><rect x="91" y="77" width="38" height="7" fill="#f5e8bb"/><path d="M65 87h90q19 0 22 23l8 149q2 25-24 27H59q-26-2-24-27l8-149q3-23 22-23Z" fill="url(#glass)" stroke="#a9955f" stroke-width="1.2"/>
-<path d="m48 150-6 108q-1 18 18 20h100q19-2 18-20l-6-108Z" fill="url(#liquid)"/><path d="M59 97q-7 3-9 17l-7 135q0 15 8 18" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/><path d="m164 107 9 148" stroke="#a9955f" stroke-width="3" opacity=".22"/><rect x="61" y="151" width="98" height="84" rx="1" fill="#f5f0dc" stroke="#cabb91" stroke-width=".8"/>
-<text x="110" y="177" text-anchor="middle" font-family="Georgia,serif" font-size="17" fill="#4b513f">parfum</text><path d="M93 187h34" stroke="#b3aa88" stroke-width=".7"/><text x="110" y="203" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" letter-spacing="1.6" fill="#73735b">EAU DE PARFUM</text><text x="110" y="221" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#73735b">collection</text><path d="M52 272h117" stroke="#fff" opacity=".5" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="520" viewBox="0 0 420 520" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="112" y1="173" x2="304" y2="451" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9E7" stop-opacity=".96"/>
+      <stop offset=".38" stop-color="#D8C58F" stop-opacity=".78"/>
+      <stop offset=".72" stop-color="#F5E8C6" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#B69856" stop-opacity=".92"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="205" y1="326" x2="211" y2="434" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C59A50" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#9D7537" stop-opacity=".82"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="164" y1="79" x2="264" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5E7BD"/>
+      <stop offset=".45" stop-color="#B39250"/>
+      <stop offset="1" stop-color="#E8D49F"/>
+    </linearGradient>
+    <filter id="shadow" x="75" y="51" width="270" height="441" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <ellipse cx="211" cy="457" rx="111" ry="17" fill="#526047" opacity=".16" filter="url(#shadow)"/>
+  <g opacity=".78" stroke="#83906A" stroke-width="2" stroke-linecap="round">
+    <path d="M91 420c19-49 27-100 23-157"/>
+    <path d="M114 334c-27-2-42-17-48-43 24 0 40 12 48 43ZM111 296c-20-11-28-29-24-53 19 9 28 27 24 53ZM105 373c-22 2-38-9-49-31 22-4 39 7 49 31Z" fill="#A9B18D" fill-opacity=".42"/>
+    <path d="M321 418c-18-51-23-104-16-158"/>
+    <path d="M306 330c24-5 39-21 44-48-23 3-38 17-44 48ZM309 292c18-13 24-31 18-55-18 11-25 30-18 55ZM315 373c22 0 37-13 45-36-22-2-38 10-45 36Z" fill="#A9B18D" fill-opacity=".42"/>
+    <path d="M103 229c-17-18-18-36-4-56 15 17 16 36 4 56ZM318 226c17-17 19-35 6-56-16 17-18 36-6 56Z" fill="#C8AC76" fill-opacity=".3"/>
+  </g>
+  <g opacity=".75" fill="#D2B46F">
+    <path d="M83 172c8-12 17-12 25 0-8 12-17 12-25 0Z"/><circle cx="95" cy="172" r="4" fill="#F3E7C7"/>
+    <path d="M307 147c8-12 17-12 25 0-8 12-17 12-25 0Z"/><circle cx="319" cy="147" r="4" fill="#F3E7C7"/>
+    <path d="M323 240c7-10 15-10 22 0-7 10-15 10-22 0Z"/><circle cx="334" cy="240" r="3.5" fill="#F3E7C7"/>
+  </g>
+  <rect x="165" y="77" width="92" height="72" rx="9" fill="#45513F"/>
+  <path d="M176 88h7v49h-7" fill="#FFF9E7" opacity=".12"/>
+  <path d="M187 149h48v21h-48z" fill="url(#metal)"/>
+  <path d="M180 168h62c27 0 45 19 48 46l13 196c2 31-17 51-47 51h-90c-30 0-49-20-47-51l13-196c3-27 21-46 48-46Z" fill="url(#glass)" stroke="#A89059" stroke-width="2"/>
+  <path d="M131 321h160l10 89c2 25-14 39-39 39h-99c-25 0-41-14-39-39l7-89Z" fill="url(#liquid)"/>
+  <path d="M161 182c-13 7-19 19-20 38l-12 184c-1 17 6 27 18 31" stroke="#FFFDF5" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+  <path d="m269 191 17 211" stroke="#9B824F" stroke-width="4" stroke-linecap="round" opacity=".22"/>
+  <rect x="147" y="276" width="126" height="105" rx="3" fill="#F8F4E8" stroke="#C6B78E" stroke-width="1.5"/>
+  <path d="M168 298h84" stroke="#D3C59F"/>
+  <text x="210" y="326" text-anchor="middle" font-family="Georgia,serif" font-size="25" letter-spacing="3" fill="#4E5845">AURA</text>
+  <text x="210" y="346" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" letter-spacing="2.2" fill="#81754E">EAU DE PARFUM</text>
+  <path d="M185 359c8-9 15-9 23 0 8-9 15-9 23 0" stroke="#B29A63" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M150 387h120" stroke="#FFFDF5" stroke-width="2" opacity=".45"/>
 </svg>

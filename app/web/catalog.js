@@ -12,6 +12,7 @@ const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP
 const swatches = ["#e8e8dc", "#e9dfd4", "#e0e5da", "#e9e3dc", "#dfdfd5", "#e4e7dd"];
 let products = [];
 let allProducts = null;
+let activeProduct = null;
 let controller;
 let requestId = 0;
 let debounce;
@@ -66,12 +67,16 @@ function populateFilters(catalog) {
 }
 
 function openProduct(product) {
+  activeProduct = product;
   document.querySelector("#detail-name").textContent = product.name;
   document.querySelector("#detail-brand").textContent = product.brand;
   document.querySelector("#detail-description").textContent = product.description || "Descripción por completar.";
   document.querySelector("#detail-price").textContent = money.format(product.price);
   setProductImage(document.querySelector("#detail-image"), product);
   document.querySelector("#detail-art").style.setProperty("--swatch", colorFor(product));
+  const detailAdd = document.querySelector("#detail-add-to-cart");
+  detailAdd.disabled = product.stock < 1;
+  detailAdd.textContent = product.stock > 0 ? "Agregar al carrito" : "Agotado";
   const attributes = document.querySelector("#detail-attributes");
   attributes.replaceChildren();
   for (const [label, value] of [["Género", product.gender], ["Familia olfativa", product.family], ["Presentación", `${product.presentation_ml} ml`], ["Disponibilidad", product.stock > 0 ? `${product.stock} unidades disponibles` : "Agotado"]]) {
@@ -107,7 +112,12 @@ function render(catalog) {
     info.append(node("p", "product-meta", product.brand), title, node("p", "product-family", `${product.family} · ${product.gender}`), bottom);
     button.append(art, info);
     button.addEventListener("click", () => openProduct(product));
-    card.append(button);
+    const add = node("button", "add-to-cart", product.stock > 0 ? "Agregar al carrito" : "Agotado");
+    add.type = "button";
+    add.disabled = product.stock < 1;
+    add.setAttribute("aria-label", product.stock > 0 ? `Agregar ${product.name} al carrito` : `${product.name} está agotado`);
+    add.addEventListener("click", () => document.dispatchEvent(new CustomEvent("cart:add", { detail: product })));
+    card.append(button, add);
     grid.append(card);
   }
   empty.hidden = catalog.length !== 0;
@@ -172,6 +182,7 @@ async function loadProducts() {
       initialControls.forEach(control => { control.disabled = false; });
     }
     render(products);
+    document.dispatchEvent(new CustomEvent("catalog:loaded", { detail: catalog }));
   } catch (error) {
     if (error.name === "AbortError" || current !== requestId) return;
     grid.replaceChildren();
@@ -202,6 +213,11 @@ search.addEventListener("input", () => { clearTimeout(debounce); debounce = setT
 document.querySelector("#clear-filters").addEventListener("click", reset);
 document.querySelector("#reset-search").addEventListener("click", reset);
 document.querySelector("#close-detail").addEventListener("click", () => dialog.close());
+document.querySelector("#detail-add-to-cart").addEventListener("click", () => {
+  if (activeProduct) document.dispatchEvent(new CustomEvent("cart:add", { detail: activeProduct }));
+  dialog.close();
+});
+document.addEventListener("catalog:refresh", loadProducts);
 dialog.addEventListener("click", event => {
   const rect = dialog.getBoundingClientRect();
   if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();

@@ -7,15 +7,18 @@
   <title>Catálogo de perfumes</title>
   <link rel="stylesheet" href="/static/catalog.css">
   <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet" href="/static/cart.css">
   <script defer src="/static/catalog.js"></script>
   <script defer src="/static/auth.js"></script>
+  <script defer src="/static/cart.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#collection">Ir al catálogo</a>
   <header class="site-header wrap">
-    <a class="brand" href="/" aria-label="Catálogo de perfumes, inicio"><span class="brand-mark" aria-hidden="true">p.</span><span>perfumes<span class="brand-caption">CATÁLOGO VIRTUAL</span></span></a>
+    <a class="brand" href="/" aria-label="Aura, catálogo de fragancias"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5c-2 7-7 10-12 12 1 9 5 15 12 20 7-5 11-11 12-20C31 15 26 12 24 5Z"/><path d="M24 12v24M24 25c-4-5-7-6-10-7m10 13c4-5 7-6 10-7"/><path d="M9 39h30"/></svg></span><span>AURA<span class="brand-caption">CASA DE FRAGANCIAS</span></span></a>
     <nav class="header-actions" aria-label="Navegación principal">
       <a class="collection-link" href="#collection">Explorar colección <span aria-hidden="true">↗</span></a>
+      <button class="cart-button" id="open-cart" type="button" aria-label="Abrir carrito, 0 artículos"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Carrito</span><span class="cart-count" id="cart-count">0</span></button>
       <button class="account-button" id="open-login" type="button" disabled>Iniciar sesión</button>
       <div id="account-panel" class="account-panel" hidden><span id="account-name"></span><button id="logout" class="text-button" type="button">Cerrar sesión</button></div>
     </nav>
@@ -26,7 +29,6 @@
       <div class="hero-copy"><p class="eyebrow"><span></span> ENCUENTRA TU FRAGANCIA</p>
         <h1 id="hero-title">Un aroma para<br><em>cada momento.</em></h1>
         <p class="hero-description">Explora notas, descubre nuevas combinaciones y encuentra el perfume que va contigo.</p>
-        <a class="hero-link" href="#collection">Descubrir perfumes <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-bottle"><img src="/static/perfume.svg" alt=""></div><span class="art-note note-one">Floral &amp; fresco</span><span class="art-note note-two">Tu próxima esencia</span></div>
     </section>
@@ -55,8 +57,8 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer wrap"><span>Una fragancia, muchas historias.</span><p>Proyecto académico TSP. Productos de demostración e imágenes ilustrativas. Precios en COP.</p></footer>
-  <dialog id="product-dialog" aria-labelledby="detail-name"><div class="dialog-top"><span>CONOCE TU FRAGANCIA</span><button class="close-button" id="close-detail" type="button" aria-label="Cerrar detalle">✕</button></div><div class="detail-layout"><div class="detail-art" id="detail-art"><img id="detail-image" src="/static/perfume.svg" alt=""></div><div class="detail-copy"><p id="detail-brand" class="eyebrow"></p><h2 id="detail-name"></h2><p id="detail-description"></p><p id="detail-price" class="detail-price"></p><dl id="detail-attributes"></dl><p class="image-note">Imagen ilustrativa cuando no hay fotografía del producto.</p></div></div></dialog>
+  <footer class="site-footer wrap"><span>Una fragancia, muchas historias.</span></footer>
+  <dialog id="product-dialog" aria-labelledby="detail-name"><div class="dialog-top"><span>CONOCE TU FRAGANCIA</span><button class="close-button" id="close-detail" type="button" aria-label="Cerrar detalle">✕</button></div><div class="detail-layout"><div class="detail-art" id="detail-art"><img id="detail-image" src="/static/perfume.svg" alt=""></div><div class="detail-copy"><p id="detail-brand" class="eyebrow"></p><h2 id="detail-name"></h2><p id="detail-description"></p><p id="detail-price" class="detail-price"></p><dl id="detail-attributes"></dl><button class="primary-button detail-add" id="detail-add-to-cart" type="button">Agregar al carrito</button><p class="image-note">Imagen ilustrativa cuando no hay fotografía del producto.</p></div></div></dialog>
   <dialog id="login-dialog" aria-labelledby="login-title" aria-describedby="login-description">
     <div class="dialog-top"><span>TU CUENTA</span><button class="close-button" id="close-login" type="button" aria-label="Cerrar inicio de sesión">✕</button></div>
     <div class="login-layout">
@@ -72,7 +74,45 @@
           <p id="login-error" class="login-error" role="alert" hidden></p>
           <button id="submit-login" class="primary-button login-submit" type="submit">Entrar a mi cuenta</button>
         </form>
-        <p class="login-help">¿Aún no tienes cuenta? El registro estará disponible cuando integremos ese módulo.</p>
+        <p class="login-help">¿Aún no tienes cuenta? <button class="inline-action" id="show-register" type="button">Crear una cuenta</button></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="register-dialog" aria-labelledby="register-title" aria-describedby="register-description">
+    <div class="dialog-top"><span>ÚNETE A AURA</span><button class="close-button" id="close-register" type="button" aria-label="Cerrar registro">✕</button></div>
+    <div class="login-layout">
+      <div class="login-art" aria-hidden="true"><span class="eyebrow">TU HISTORIA EMPIEZA AQUÍ</span><img src="/static/perfume.svg" alt=""><p>Encuentra tu<br>propia esencia.</p></div>
+      <div class="login-copy">
+        <p class="eyebrow">BIENVENIDO A AURA</p><h2 id="register-title">Crea tu cuenta</h2>
+        <p id="register-description">Guarda tus fragancias favoritas y continúa cuando quieras.</p>
+        <form id="register-form" aria-busy="false">
+          <label for="register-name">Nombre</label>
+          <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Tu nombre" required>
+          <label for="register-email">Correo electrónico</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com" required>
+          <label for="register-password">Contraseña</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+          <label for="register-confirm-password">Repite tu contraseña</label>
+          <input id="register-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+          <p id="register-error" class="login-error" role="alert" hidden></p>
+          <button id="submit-register" class="primary-button login-submit" type="submit">Crear mi cuenta</button>
+        </form>
+        <p class="login-help">¿Ya tienes cuenta? <button class="inline-action" id="back-to-login" type="button">Iniciar sesión</button></p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="cart-dialog" aria-labelledby="cart-title">
+    <div class="dialog-top"><span>SELECCIÓN PERSONAL</span><button class="close-button" id="close-cart" type="button" aria-label="Cerrar carrito">✕</button></div>
+    <div class="cart-content">
+      <div class="cart-heading"><div><p class="eyebrow">TU COLECCIÓN</p><h2 id="cart-title">Tu carrito</h2></div><p id="cart-item-count">0 artículos</p></div>
+      <p id="cart-message" class="cart-message" role="status" aria-live="polite" hidden></p>
+      <div class="cart-layout">
+        <div id="cart-items" class="cart-items"></div>
+        <aside class="cart-summary" aria-label="Resumen de compra">
+          <p class="eyebrow">RESUMEN</p><div class="summary-row"><span>Subtotal</span><strong id="cart-total">$ 0</strong></div>
+          <p class="summary-note">El total se actualiza con cada artículo y cantidad. Envío calculado por separado.</p>
+          <button id="checkout-button" class="primary-button checkout-button" type="button" disabled>Inicia sesión para comprar</button>
+        </aside>
       </div>
     </div>
   </dialog>

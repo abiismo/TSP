@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 PASSWORD_ITERATIONS = 600_000
@@ -75,6 +76,19 @@ class AuthStore:
                 );
                 CREATE TABLE IF NOT EXISTS attempts (
                     bucket TEXT PRIMARY KEY, failures INTEGER NOT NULL, expires REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS inventory (
+                    product_id TEXT PRIMARY KEY, stock INTEGER NOT NULL CHECK(stock >= 0)
+                );
+                CREATE TABLE IF NOT EXISTS purchases (
+                    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
+                    created REAL NOT NULL, total REAL NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS purchase_items (
+                    purchase_id INTEGER NOT NULL REFERENCES purchases(id) ON DELETE CASCADE,
+                    product_id TEXT NOT NULL, name TEXT NOT NULL, unit_price REAL NOT NULL,
+                    quantity INTEGER NOT NULL CHECK(quantity > 0),
+                    PRIMARY KEY (purchase_id, product_id)
                 );
             """)
             with db:
@@ -156,6 +170,72 @@ class AuthStore:
         if token:
             with self.connection() as db:
                 db.execute("DELETE FROM sessions WHERE token_hash=?", (hashlib.sha256(token.encode()).hexdigest(),))
+
+    def sync_inventory(self, catalog):
+        """Seed unseen catalog items while preserving stock changes from purchases."""
+        with self.connection() as db:
+            db.executemany(
+                "INSERT OR IGNORE INTO inventory(product_id, stock) VALUES(?, ?)",
+                [(product.id, product.stock) for product in catalog],
+            )
+
+    def catalog_with_stock(self, catalog):
+        self.sync_inventory(catalog)
+        with self.connection() as db:
+            rows = db.execute("SELECT product_id, stock FROM inventory").fetchall()
+        stocks = {row["product_id"]: row["stock"] for row in rows}
+        return [replace(product, stock=stocks.get(product.id, product.stock)) for product in catalog]
+
+    def create_purchase(self, user_id, items, catalog):
+        """Record a checkout and decrement inventory in one SQLite transaction."""
+        if not isinstance(items, list) or not 1 <= len(items) <= 20:
+            raise ValueError("El carrito está vacío o tiene demasiados artículos.")
+        products = {product.id: product for product in catalog}
+        normalized = []
+        seen = set()
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError("El carrito no tiene un formato válido.")
+            product_id = item.get("id")
+            quantity = item.get("quantity")
+            if (not isinstance(product_id, str) or product_id not in products or product_id in seen
+                    or type(quantity) is not int or not 1 <= quantity <= 99):
+                raise ValueError("Revisa los artículos y cantidades del carrito.")
+            seen.add(product_id)
+            normalized.append((products[product_id], quantity))
+
+        self.sync_inventory(catalog)
+        with self.connection() as db:
+            cursor = db.execute(
+                "INSERT INTO purchases(user_id, created, total) VALUES(?,?,0)",
+                (user_id, self.clock()),
+            )
+            purchase_id = cursor.lastrowid
+            total = 0.0
+            remaining = {}
+            for product, quantity in normalized:
+                row = db.execute("SELECT stock FROM inventory WHERE product_id=?", (product.id,)).fetchone()
+                stock = row["stock"] if row else 0
+                if quantity > stock:
+                    raise ValueError(f"Solo quedan {stock} unidades de {product.name}.")
+                unit_price = float(product.price)
+                total += unit_price * quantity
+                db.execute(
+                    "INSERT INTO purchase_items(purchase_id,product_id,name,unit_price,quantity) VALUES(?,?,?,?,?)",
+                    (purchase_id, product.id, product.name, unit_price, quantity),
+                )
+                db.execute("UPDATE inventory SET stock=stock-? WHERE product_id=?", (quantity, product.id))
+                remaining[product.id] = stock - quantity
+            db.execute("UPDATE purchases SET total=? WHERE id=?", (total, purchase_id))
+            return {
+                "purchase_id": purchase_id,
+                "total": total,
+                "items": [
+                    {"id": product.id, "name": product.name, "quantity": quantity,
+                     "unit_price": float(product.price), "stock": remaining[product.id]}
+                    for product, quantity in normalized
+                ],
+            }
 
 
 if __name__ == "__main__":
